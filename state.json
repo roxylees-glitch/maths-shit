@@ -1,6 +1,6 @@
 {
-  "sessions": 1,
-  "last_topic": "Maximum entropy for continuous variables",
+  "sessions": 2,
+  "last_topic": "Fourier transforms",
   "pending": null,
   "items": {
     "w1q1": {
@@ -39,9 +39,14 @@
       "history": []
     },
     "w1q8": {
-      "last": "2026-12-11",
-      "stability": 14.0,
-      "history": []
+      "last": "2026-12-18",
+      "stability": 7.0,
+      "history": [
+        {
+          "date": "2026-12-18",
+          "rating": "blank"
+        }
+      ]
     },
     "w2q1": {
       "last": "2026-11-16",
