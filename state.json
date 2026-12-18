@@ -1,0 +1,277 @@
+{
+  "sessions": 1,
+  "last_topic": "Maximum entropy for continuous variables",
+  "pending": null,
+  "items": {
+    "w1q1": {
+      "last": "2026-12-11",
+      "stability": 14.0,
+      "history": []
+    },
+    "w1q2": {
+      "last": "2026-12-11",
+      "stability": 14.0,
+      "history": []
+    },
+    "w1q3": {
+      "last": "2026-12-11",
+      "stability": 14.0,
+      "history": []
+    },
+    "w1q4": {
+      "last": "2026-12-11",
+      "stability": 14.0,
+      "history": []
+    },
+    "w1q5": {
+      "last": "2026-12-11",
+      "stability": 14.0,
+      "history": []
+    },
+    "w1q6": {
+      "last": "2026-12-11",
+      "stability": 14.0,
+      "history": []
+    },
+    "w1q7": {
+      "last": "2026-12-11",
+      "stability": 14.0,
+      "history": []
+    },
+    "w1q8": {
+      "last": "2026-12-11",
+      "stability": 14.0,
+      "history": []
+    },
+    "w2q1": {
+      "last": "2026-11-16",
+      "stability": 10.0,
+      "history": []
+    },
+    "w2q2": {
+      "last": "2026-11-16",
+      "stability": 10.0,
+      "history": []
+    },
+    "w2q3": {
+      "last": "2026-11-16",
+      "stability": 10.0,
+      "history": []
+    },
+    "w2q4": {
+      "last": "2026-11-16",
+      "stability": 10.0,
+      "history": []
+    },
+    "w2q5": {
+      "last": "2026-11-16",
+      "stability": 10.0,
+      "history": []
+    },
+    "w2q6": {
+      "last": "2026-11-16",
+      "stability": 10.0,
+      "history": []
+    },
+    "w2q7": {
+      "last": "2026-11-16",
+      "stability": 10.0,
+      "history": []
+    },
+    "w2q8": {
+      "last": "2026-11-16",
+      "stability": 10.0,
+      "history": []
+    },
+    "w2q9": {
+      "last": "2026-11-16",
+      "stability": 10.0,
+      "history": []
+    },
+    "w3q1": {
+      "last": "2026-11-23",
+      "stability": 10.0,
+      "history": []
+    },
+    "w3q2": {
+      "last": "2026-11-23",
+      "stability": 10.0,
+      "history": []
+    },
+    "w3q3": {
+      "last": "2026-11-23",
+      "stability": 10.0,
+      "history": []
+    },
+    "w3q4": {
+      "last": "2026-11-23",
+      "stability": 10.0,
+      "history": []
+    },
+    "w3q5": {
+      "last": "2026-11-23",
+      "stability": 10.0,
+      "history": []
+    },
+    "w3q6": {
+      "last": "2026-11-23",
+      "stability": 10.0,
+      "history": []
+    },
+    "w3q7": {
+      "last": "2026-11-23",
+      "stability": 10.0,
+      "history": []
+    },
+    "w3q8": {
+      "last": "2026-11-23",
+      "stability": 10.0,
+      "history": []
+    },
+    "w3q9": {
+      "last": "2026-11-23",
+      "stability": 10.0,
+      "history": []
+    },
+    "w3q10": {
+      "last": "2026-11-23",
+      "stability": 10.0,
+      "history": []
+    },
+    "w4q1": {
+      "last": "2026-11-30",
+      "stability": 10.0,
+      "history": []
+    },
+    "w4q2": {
+      "last": "2026-11-30",
+      "stability": 10.0,
+      "history": []
+    },
+    "w4q3": {
+      "last": "2026-11-30",
+      "stability": 10.0,
+      "history": []
+    },
+    "w4q4": {
+      "last": "2026-11-30",
+      "stability": 10.0,
+      "history": []
+    },
+    "w4q5": {
+      "last": "2026-11-30",
+      "stability": 10.0,
+      "history": []
+    },
+    "w4q6": {
+      "last": "2026-11-30",
+      "stability": 10.0,
+      "history": []
+    },
+    "w4q7": {
+      "last": "2026-11-30",
+      "stability": 10.0,
+      "history": []
+    },
+    "w4q8": {
+      "last": "2026-11-30",
+      "stability": 10.0,
+      "history": []
+    },
+    "w4q9": {
+      "last": "2026-11-30",
+      "stability": 10.0,
+      "history": []
+    },
+    "w4q10": {
+      "last": "2026-11-30",
+      "stability": 10.0,
+      "history": []
+    },
+    "w4q11": {
+      "last": "2026-11-30",
+      "stability": 10.0,
+      "history": []
+    },
+    "w5q1": {
+      "last": "2026-12-07",
+      "stability": 10.0,
+      "history": []
+    },
+    "w5q2": {
+      "last": "2026-12-07",
+      "stability": 10.0,
+      "history": []
+    },
+    "w5q3": {
+      "last": "2026-12-07",
+      "stability": 10.0,
+      "history": []
+    },
+    "w5q4": {
+      "last": "2026-12-07",
+      "stability": 10.0,
+      "history": []
+    },
+    "w5q5": {
+      "last": "2026-12-07",
+      "stability": 10.0,
+      "history": []
+    },
+    "w5q6": {
+      "last": "2026-12-07",
+      "stability": 10.0,
+      "history": []
+    },
+    "w5q7": {
+      "last": "2026-12-07",
+      "stability": 10.0,
+      "history": []
+    },
+    "w5q8": {
+      "last": "2026-12-07",
+      "stability": 10.0,
+      "history": []
+    },
+    "w6q1": {
+      "last": "2026-12-14",
+      "stability": 10.0,
+      "history": []
+    },
+    "w6q2": {
+      "last": "2026-12-14",
+      "stability": 10.0,
+      "history": []
+    },
+    "w6q3": {
+      "last": "2026-12-14",
+      "stability": 10.0,
+      "history": []
+    },
+    "w6q4": {
+      "last": "2026-12-14",
+      "stability": 10.0,
+      "history": []
+    },
+    "w6q5": {
+      "last": "2026-12-14",
+      "stability": 10.0,
+      "history": []
+    },
+    "w6q6": {
+      "last": "2026-12-14",
+      "stability": 10.0,
+      "history": []
+    },
+    "w6q7": {
+      "last": "2026-12-18",
+      "stability": 5.0,
+      "history": [
+        {
+          "date": "2026-12-18",
+          "rating": "blank"
+        }
+      ]
+    }
+  }
+}
