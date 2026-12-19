@@ -71,7 +71,7 @@ def show_question(q):
     """The question as printed on the sheet; plain text if no image exists."""
     img = IMG_DIR / f"{q['id']}.png"
     if img.exists():
-        st.image(str(img), width="stretch")
+        st.image(str(img))
         with st.expander("Show as plain text"):
             boxed(q["text"])
     else:
@@ -109,8 +109,8 @@ if stage == "attempt":
     st.text_area("Your first move, and the tool or theorem you would reach for",
                  key="note", height=120)
     c1, c2 = st.columns([3, 1])
-    c1.button("Reveal", type="primary", on_click=reveal, width="stretch")
-    c2.button("Skip", on_click=next_question, args=(True,), width="stretch")
+    c1.button("Reveal", type="primary", on_click=reveal)
+    c2.button("Skip", on_click=next_question, args=(True,))
 
 elif stage == "revealed":
     if st.session_state.get("note", "").strip():
@@ -123,9 +123,9 @@ elif stage == "revealed":
         boxed(q["solution"])
     st.markdown("**How did that go?**")
     a, b, c = st.columns(3)
-    a.button("Blank", on_click=rate, args=("blank",), width="stretch")
-    b.button("Struggled", on_click=rate, args=("struggled",), width="stretch")
-    c.button("Fine", on_click=rate, args=("fine",), type="primary", width="stretch")
+    a.button("Blank", on_click=rate, args=("blank",))
+    b.button("Struggled", on_click=rate, args=("struggled",))
+    c.button("Fine", on_click=rate, args=("fine",), type="primary")
 
 else:
     st.success(f"Saved. This one will be due again in about {st.session_state.days:.0f} days.")
