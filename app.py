@@ -1,0 +1,140 @@
+"""Friendly web UI for the maths refresher.  Run with:  streamlit run app.py"""
+import html
+from datetime import date
+from pathlib import Path
+
+import streamlit as st
+
+import refresher as R
+
+st.set_page_config(page_title="Maths refresher", page_icon="🧮", layout="centered")
+
+if "pull_msg" not in st.session_state:
+    with st.spinner("Fetching your latest progress from GitHub..."):
+        ok, msg = R.pull_state()
+    st.session_state.pull_msg = None if ok else msg
+
+IMG_DIR = Path(__file__).parent / "images"
+bank = R.load_bank()
+state = R.load_state(bank)
+TIERS = ["all", "essential", "optional", "self-control"]
+
+
+def current_tier():
+    choice = st.session_state.get("tier_choice", "all")
+    return None if choice == "all" else choice
+
+
+def reset_inputs():
+    st.session_state.note = ""
+    st.session_state.stage = "attempt"
+
+
+def next_question(skip=False):
+    s = R.load_state(bank)
+    if skip:
+        st.session_state.skipped.append(st.session_state.qid)
+    else:
+        st.session_state.skipped = []
+    st.session_state.qid = R.pick(s, bank, date.today(), current_tier(),
+                                  tuple(st.session_state.skipped))
+    reset_inputs()
+
+
+def reveal():
+    st.session_state.stage = "revealed"
+
+
+def rate(rating):
+    s = R.load_state(bank)
+    qid = st.session_state.qid
+    days = R.apply_rating(s, qid, rating, st.session_state.get("note", "").strip())
+    s["sessions"] += 1
+    s["last_topic"] = bank[qid]["topic"]
+    R.save_state(s)
+    st.session_state.days = days
+    st.session_state.commit_msg = f"Rated {qid}: {rating}"
+    st.session_state.synced = None
+    st.session_state.stage = "done"
+
+
+def boxed(text, accent=False):
+    border = "2px solid #4c8bf5" if accent else "1px solid rgba(128,128,128,0.4)"
+    st.markdown(
+        f'<div style="border:{border};border-radius:10px;padding:1rem 1.2rem;'
+        f'white-space:pre-wrap;line-height:1.6">{html.escape(text)}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def show_question(q):
+    """The question as printed on the sheet; plain text if no image exists."""
+    img = IMG_DIR / f"{q['id']}.png"
+    if img.exists():
+        st.image(str(img), width="stretch")
+        with st.expander("Show as plain text"):
+            boxed(q["text"])
+    else:
+        boxed(q["text"])
+
+
+if "qid" not in st.session_state:
+    st.session_state.skipped = []
+    st.session_state.qid = R.pick(state, bank, date.today(), current_tier())
+    reset_inputs()
+
+# ---- sidebar: filters and progress ----
+st.sidebar.selectbox("Question type", TIERS, key="tier_choice")
+st.sidebar.caption(f"Sessions completed: {state['sessions']}")
+today = date.today()
+rows = []
+for w in sorted({q["week"] for q in bank.values()}):
+    rs = [R.recall(state["items"][i], today) for i, q in bank.items() if q["week"] == w]
+    rows.append({"Week": w, "Avg recall": round(sum(rs) / len(rs), 2),
+                 "Due now": sum(r <= R.TARGET for r in rs)})
+st.sidebar.dataframe(rows, hide_index=True)
+if st.session_state.pull_msg:
+    st.sidebar.warning(f"Could not fetch latest progress: {st.session_state.pull_msg}")
+
+# ---- main ----
+st.title("Maths refresher")
+q = bank[st.session_state.qid]
+stage = st.session_state.stage
+
+if stage != "done":
+    st.caption(f"Week {q['week']}, Problem {q['number']}  |  {q['tier']}  |  {q['topic']}")
+    show_question(q)
+
+if stage == "attempt":
+    st.text_area("Your first move, and the tool or theorem you would reach for",
+                 key="note", height=120)
+    c1, c2 = st.columns([3, 1])
+    c1.button("Reveal", type="primary", on_click=reveal, width="stretch")
+    c2.button("Skip", on_click=next_question, args=(True,), width="stretch")
+
+elif stage == "revealed":
+    if st.session_state.get("note", "").strip():
+        st.markdown("**Your first move**")
+        boxed(st.session_state.note)
+    st.markdown("**Key idea**")
+    boxed(q["key_idea"], accent=True)
+    if q.get("solution"):
+        st.markdown("**Solution**")
+        boxed(q["solution"])
+    st.markdown("**How did that go?**")
+    a, b, c = st.columns(3)
+    a.button("Blank", on_click=rate, args=("blank",), width="stretch")
+    b.button("Struggled", on_click=rate, args=("struggled",), width="stretch")
+    c.button("Fine", on_click=rate, args=("fine",), type="primary", width="stretch")
+
+else:
+    st.success(f"Saved. This one will be due again in about {st.session_state.days:.0f} days.")
+    if st.session_state.synced is None:
+        with st.spinner("Syncing to GitHub..."):
+            st.session_state.synced = R.sync_state(st.session_state.commit_msg)
+    ok, msg = st.session_state.synced
+    if ok:
+        st.caption("Synced to GitHub.")
+    else:
+        st.warning(f"Saved here, but not synced to GitHub: {msg}")
+    st.button("Another question", type="primary", on_click=next_question)
