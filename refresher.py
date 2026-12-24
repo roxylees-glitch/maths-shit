@@ -264,3 +264,149 @@ def apply_rating(state, qid, rating, note=""):
         if raw_days > max_interval:
             item["stability"] = max(MIN_STABILITY, max_interval / -math.log(TARGET))
             raw_days = max_interval
+item["last"] = today.isoformat()
+entry = {"date": item["last"], "rating": rating}
+if note:
+entry["first_move"] = note
+item["history"].append(entry)
+return raw_days
+def session(tier=None, weak_only=False):
+"""Whole refresher in one go: question, your first move, reveal, rating."""
+today = date.today()
+bank = load_bank()
+state = load_state(bank)
+banner = _slot_banner(state, today)
+qid = pick(state, bank, today, tier=tier, weak_only=weak_only)
+q = bank[qid]
+state["sessions"] += 1
+state["last_topic"] = q["topic"]
+state["last_week"] = q["week"]
+state["pending"] = None
+print(question_block(q, banner))
+note = input("\nYour first move and the tool you would reach for: ").strip()
+input("\nPress Enter to reveal...")
+print(f"\nKey idea: {q['key_idea']}")
+if q.get("solution"):
+print(f"\nSolution:\n{q['solution']}")
+rating = ""
+while rating not in UPDATE:
+rating = input("\nRate it (blank / struggled / fine): ").strip().lower()
+days = apply_rating(state, qid, rating, note)
+save_state(state)
+print(f"Saved. This one will be due again in about {days:.0f} days.")
+ok, msg = sync_state(f"Rated {qid}: {rating}")
+print("Synced to GitHub." if ok else f"(Not synced: {msg})")
+def render(q, banner=None):
+return (question_block(q, banner) + "\n\n"
+"Before you reveal anything: write down your first move and the tool "
+"or theorem you would reach for. Then run: python3 refresher.py reveal")
+def send_email(subject, body):
+msg = EmailMessage()
+msg["Subject"] = subject
+msg["From"] = os.environ["REFRESHER_USER"]
+msg["To"] = os.environ.get("REFRESHER_TO", os.environ["REFRESHER_USER"])
+msg.set_content(body)
+host = os.environ.get("REFRESHER_SMTP_HOST", "gmail.com")
+with smtplib.SMTP_SSL(host, 465) as s:
+s.login(os.environ["REFRESHER_USER"], os.environ["REFRESHER_PASS"])
+s.send_message(msg)
+def cmd_next(args):
+today = date.today()
+bank = load_bank()
+state = load_state(bank)
+banner = _slot_banner(state, today)
+qid = pick(state, bank, today, tier=args.tier, weak_only=args.weak_only)
+q = bank[qid]
+state["pending"] = qid
+state["sessions"] += 1
+state["last_topic"] = q["topic"]
+state["last_week"] = q["week"]
+save_state(state)
+text = render(q, banner)
+print(text)
+if args.email:
+send_email(f"Maths refresher: {q['topic']} (W{q['week']} P{q['number']})", text)
+def cmd_reveal(_):
+bank = load_bank()
+state = load_state(bank)
+if not state["pending"]:
+sys.exit("No question pending. Run: python3 refresher.py next")
+q = bank[state["pending"]]
+print(f"Key idea: {q['key_idea']}")
+if q.get("solution"):
+print(f"\nSolution:\n{q['solution']}")
+else:
+print("\n(No solution stored for this question yet. Check your own copy.)")
+print("\nNow rate it: python3 refresher.py rate blank|struggled|fine")
+def cmd_rate(args):
+bank = load_bank()
+state = load_state(bank)
+qid = state["pending"]
+if not qid:
+sys.exit("No question pending. Run: python3 refresher.py next")
+nxt = apply_rating(state, qid, args.rating)
+state["pending"] = None
+save_state(state)
+print(f"{qid} rated '{args.rating}'. It will be due again in about {nxt:.0f} days.")
+ok, msg = sync_state(f"Rated {qid}: {args.rating}")
+print("Synced to GitHub." if ok else f"(Not synced: {msg})")
+def cmd_seen(args):
+"""Record that you revised a whole sheet outside the system."""
+bank = load_bank()
+state = load_state(bank)
+when = date.today() - timedelta(days=args.days_ago)
+n = 0
+for qid, q in bank.items():
+if q["week"] == args.week:
+item = state["items"][qid]
+item["last"] = when.isoformat()
+item["stability"] = max(item["stability"], REFRESH_STABILITY)
+item["history"].append({"date": item["last"], "rating": "revised"})
+n += 1
+save_state(state)
+print(f"Marked {n} questions from week {args.week} as revised {args.days_ago} days ago.")
+def cmd_stats(_):
+bank = load_bank()
+state = load_state(bank)
+today = date.today()
+rated = sum(
+1
+for it in state["items"].values()
+for e in it.get("history", [])
+if e.get("rating") in UPDATE
+)
+print(f"Sessions recorded: {state['sessions']}  |  Ratings logged: {rated}  |  Rated today: {_rated_today(state, today)}/{DAILY_TARGET}\n")
+print("Week  questions  avg est. recall  due now  weak")
+for w in sorted({q["week"] for q in bank.values()}):
+qids = [qid for qid, q in bank.items() if q["week"] == w]
+rs = [recall(state["items"][qid], today) for qid in qids]
+due = sum(r <= TARGET for r in rs)
+weak = sum(_was_weak(state["items"][qid]) for qid in qids)
+print(f"{w:>4}  {len(rs):>9}  {sum(rs) / len(rs):>15.2f}  {due:>7}  {weak:>4}")
+def main():
+p = argparse.ArgumentParser(description=doc, formatter_class=argparse.RawDescriptionHelpFormatter)
+p.add_argument("--tier", choices=["essential", "optional", "self-control"])
+p.add_argument("--weak-only", action="store_true",
+help="prioritise questions previously rated blank or struggled")
+sub = p.add_subparsers(dest="cmd")
+n = sub.add_parser("next")
+n.add_argument("--tier", choices=["essential", "optional", "self-control"])
+n.add_argument("--weak-only", action="store_true")
+n.add_argument("--email", action="store_true")
+n.set_defaults(fn=cmd_next)
+sub.add_parser("reveal").set_defaults(fn=cmd_reveal)
+r = sub.add_parser("rate")
+r.add_argument("rating", choices=list(UPDATE))
+r.set_defaults(fn=cmd_rate)
+sn = sub.add_parser("seen")
+sn.add_argument("week", type=int)
+sn.add_argument("--days-ago", type=int, default=0)
+sn.set_defaults(fn=cmd_seen)
+sub.add_parser("stats").set_defaults(fn=cmd_stats)
+args = p.parse_args()
+if args.cmd is None:
+session(tier=args.tier, weak_only=args.weak_only)
+else:
+args.fn(args)
+if name == "main":
+main()
