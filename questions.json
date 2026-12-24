@@ -57,8 +57,7 @@
 {"id":"w6q5","week":6,"number":5,"tier":"optional","topic":"Three-party voters with more information","text":"Using the three-party setup, suppose you know the averages of M₊(σ) = Σ σ_i(σ_i + 1)/2 and M₋(σ) = Σ σ_i(σ_i − 1)/2 instead of just M = M₊ − M₋. What do M₊ and M₋ measure? With multipliers h₊ and h₋, find the free energy F, the averages and variances of M₊ and M₋, and the covariance C₊₋. Intuitively, why is C₊₋ < 0?","key_idea":"M₊ counts voters at +1 and M₋ counts voters at −1 (up to sign convention); each voter has weights 1, e^{h₊}, e^{h₋}, and the counts compete for the same voters.","solution":""},
 {"id":"w6q6","week":6,"number":6,"tier":"optional","topic":"Multi-party voters","text":"N voters choose among q ≥ 2 parties, σ_i ∈ {1, ..., q}, and M_ν(σ) = Σ_i δ_{σ_i, ν}. (a) Find the maximum-entropy distribution given ⟨M_ν⟩ for all ν, in the form P(σ) = exp(Σ_i h_{σ_i})/Z with Z = [Σ_ν e^{h_ν}]^N. (b) Show ⟨M_ν⟩/N = e^{h_ν}/Σ_ρ e^{h_ρ} =: π_ν. (c) Show P(σ) = Π π_{σ_i} and explain why this describes non-interacting voters. (d) Find the entropy in two ways, from F = −ln Z via F = −Σ h_ν⟨M_ν⟩ − S, and from the single-voter entropy, and show they agree.","key_idea":"Z factorises over voters; π_ν is a softmax of the multipliers; S = −N Σ π_ν ln π_ν.","solution":""},
 {"id":"w6q7","week":6,"number":7,"tier":"optional","topic":"Maximum entropy for continuous variables","text":"A real random variable X has density p(x) on ℝ. (a) Use maximum entropy to find the best estimate for p(x) subject to ⟨X⟩ = µ and ⟨(X − µ)²⟩ = v, expressing the Lagrange parameters in terms of µ and v. (b) Use it to derive the fourth moment ⟨X⁴⟩ and the expectation ⟨e^{aX}⟩.","key_idea":"The result is the Gaussian N(µ, v); then use standard Gaussian moments and the moment generating function.","solution":""}
-]
-[
+
   {
     "id": "w7q1",
     "week": 7,
