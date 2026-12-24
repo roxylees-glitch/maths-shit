@@ -58,3 +58,71 @@
 {"id":"w6q6","week":6,"number":6,"tier":"optional","topic":"Multi-party voters","text":"N voters choose among q ≥ 2 parties, σ_i ∈ {1, ..., q}, and M_ν(σ) = Σ_i δ_{σ_i, ν}. (a) Find the maximum-entropy distribution given ⟨M_ν⟩ for all ν, in the form P(σ) = exp(Σ_i h_{σ_i})/Z with Z = [Σ_ν e^{h_ν}]^N. (b) Show ⟨M_ν⟩/N = e^{h_ν}/Σ_ρ e^{h_ρ} =: π_ν. (c) Show P(σ) = Π π_{σ_i} and explain why this describes non-interacting voters. (d) Find the entropy in two ways, from F = −ln Z via F = −Σ h_ν⟨M_ν⟩ − S, and from the single-voter entropy, and show they agree.","key_idea":"Z factorises over voters; π_ν is a softmax of the multipliers; S = −N Σ π_ν ln π_ν.","solution":""},
 {"id":"w6q7","week":6,"number":7,"tier":"optional","topic":"Maximum entropy for continuous variables","text":"A real random variable X has density p(x) on ℝ. (a) Use maximum entropy to find the best estimate for p(x) subject to ⟨X⟩ = µ and ⟨(X − µ)²⟩ = v, expressing the Lagrange parameters in terms of µ and v. (b) Use it to derive the fourth moment ⟨X⁴⟩ and the expectation ⟨e^{aX}⟩.","key_idea":"The result is the Gaussian N(µ, v); then use standard Gaussian moments and the moment generating function.","solution":""}
 ]
+[
+  {
+    "id": "w7q1",
+    "week": 7,
+    "number": 1,
+    "tier": "essential",
+    "topic": "Concentration & Normal Approximation",
+    "text": "1. Comparison of Estimates\nLet X_1, ..., X_n be independent Poisson random variables with parameter lambda. Call\n  S_n = (1/n)(X_1 + X_2 + ... + X_n).\na) Using Chebyshev inequality, give an estimate for P(|S_n - lambda| >= eta).\nb) Now estimate the probability above using the normal approximation (you can express the result in terms of the function Phi).\nc) Compare the estimates when lambda = 1, eta = 10^{-2}, and n = 10000.",
+    "key_idea": "For i.i.d. Poisson(lambda), E[S_n] = lambda and Var(S_n) = lambda / n. Chebyshev gives a polynomial bound Var(S_n)/eta^2, whereas the CLT gives a Gaussian tail 2(1 - Phi(eta * sqrt(n / lambda))).",
+    "solution": "a) E[X_i] = Var(X_i) = lambda, so E[S_n] = lambda and Var(S_n) = lambda / n. By Chebyshev's inequality:\n   P(|S_n - lambda| >= eta) <= Var(S_n) / eta^2 = lambda / (n * eta^2).\nb) By the CLT, Z = (S_n - lambda) / sqrt(lambda / n) ~ N(0, 1) for large n, so:\n   P(|S_n - lambda| >= eta) = P(|Z| >= eta * sqrt(n / lambda)) approx 2 * (1 - Phi(eta * sqrt(n / lambda))) = 2 * Phi(-eta * sqrt(n / lambda)).\nc) With lambda = 1, eta = 10^{-2}, n = 10000: n * eta^2 = 10000 * 10^{-4} = 1, so Chebyshev gives the trivial bound <= 1. Meanwhile eta * sqrt(n / lambda) = 10^{-2} * 100 = 1, so the normal approximation gives 2 * (1 - Phi(1)) approx 2 * 0.1587 = 0.3173 (much sharper)."
+  },
+  {
+    "id": "w7q2",
+    "week": 7,
+    "number": 2,
+    "tier": "essential",
+    "topic": "Concentration & Normal Approximation",
+    "text": "2. Fair Coin\nA coin is tossed 100 times and the number of times it lands on head, X, equals 64, and the number of times it lands on tail, Y, is 36. Is the coin fair? To answer this question use the normal approximation to estimate P(Y <= 36) assuming that the coin is fair.",
+    "key_idea": "Under fairness, Y ~ Binomial(100, 1/2) has mean 50 and standard deviation sqrt(100 * 1/4) = 5. Standardise Y and apply the normal CDF Phi (optionally with continuity correction 36.5).",
+    "solution": "Under p = 1/2, E[Y] = 50 and sigma = sqrt(100 * 0.5 * 0.5) = 5.\nWithout continuity correction: P(Y <= 36) approx Phi((36 - 50) / 5) = Phi(-2.8) approx 0.00256.\nWith continuity correction: P(Y <= 36.5) approx Phi((36.5 - 50) / 5) = Phi(-2.7) approx 0.00347.\nEither way the probability is ~0.3% (and two-sided P(|Y - 50| >= 14) approx 0.5%–0.7%), giving strong evidence against the coin being fair."
+  },
+  {
+    "id": "w7q3",
+    "week": 7,
+    "number": 3,
+    "tier": "essential",
+    "topic": "Large Deviations & Rate Functions",
+    "text": "3. Joint PMF of the Numbers of +-1 and 0-Votes for Independent Three Party Voters\nThe MaxEnt probabilities for the voting patterns S in the independent three party voters problem,\n  p(s) = (1/Z) exp(lambda_1 M(s)),\ndepends only on the total numbers N_+, N_0 and N_- of +1, 0, and -1 votes and can be written as p(s) = p_+^{N_+} p_0^{N_0} p_-^{N_-}, where p_+- = exp(+-lambda_1) / (1 + 2 cosh(lambda_1)) and p_0 = 1 / (1 + 2 cosh(lambda_1)).\n(a) Verify the expressions for the marginal probabilities p_+- and p_0.\n(b) Derive the joint pmf p(N_+, N_0, N_-) using a multinomial coefficient.\n(c) Use Stirling's approximation for n_+- = N_+-/N and n_0 = N_0/N (N >> 1) to show p(n_+, n_0, n_-) ~ (1 / (2 pi N sqrt(n_+ n_0 n_-))) exp[-N I(n_+, n_0, n_-)] with I(n_+, n_0, n_-) = sum_{s in {0, +-}} n_s ln(n_s / p_s).\n(d) Argue that for N >> 1, p(n_+, n_0, n_-) is exponentially small in N unless (n_+, n_0, n_-) = (p_+, p_0, p_-).",
+    "key_idea": "Factor Z = z^N across independent voters, multiply p(s) by the multinomial multiplicity N!/(N_+! N_0! N_-!), expand with Stirling k! ~ sqrt(2 pi k) (k/e)^k, and use Gibbs' inequality (KL divergence I >= 0 with equality iff n_s = p_s).",
+    "solution": "(a) Since M(s) = sum_i s_i with s_i in {-1, 0, +1}, p(s) factorises with single-voter partition function z = e^{lambda_1} + 1 + e^{-lambda_1} = 1 + 2 cosh(lambda_1), giving p_+- = e^{+-lambda_1}/z and p_0 = 1/z.\n(b) There are N! / (N_+! N_0! N_-!) sequences with counts (N_+, N_0, N_-), each of probability p_+^{N_+} p_0^{N_0} p_-^{N_-}, so p(N_+, N_0, N_-) = [N! / (N_+! N_0! N_-!)] p_+^{N_+} p_0^{N_0} p_-^{N_-}.\n(c) Substituting k! ~ sqrt(2 pi k) (k/e)^k and N_s = N n_s (with sum n_s = 1) cancels the e^{-N} and N^N factors, leaving prefactor sqrt(2 pi N) / [(2 pi N)^{3/2} sqrt(n_+ n_0 n_-)] = 1 / (2 pi N sqrt(n_+ n_0 n_-)) and exponential prod_s (p_s / n_s)^{N n_s} = exp[-N sum_s n_s ln(n_s / p_s)].\n(d) I(n_+, n_0, n_-) is the KL divergence D_KL(n || p). By ln(x) <= x - 1 applied to x = p_s / n_s, -I = sum_s n_s ln(p_s / n_s) <= sum_s (p_s - n_s) = 0, so I >= 0 with equality iff n_s = p_s for all s. Hence any deviation has I > 0 and is suppressed as exp(-N I)."
+  },
+  {
+    "id": "w7q4",
+    "week": 7,
+    "number": 4,
+    "tier": "essential",
+    "topic": "Law of Large Numbers",
+    "text": "1. Random Points in the Plane\n(X_1, Y_1), (X_2, Y_2), ... is an infinite sequence of random points chosen independently and uniformly inside the square [0, 1] x. For every n, define the random variable Z_n that is equal to 1 if X_n^2 + Y_n^2 <= 1 and that is equal to 0 if X_n^2 + Y_n^2 > 1. Find\n  lim_{n -> +infty} (1/n) sum_{k=1}^n Z_k.",
+    "key_idea": "The Z_k are i.i.d. Bernoulli indicator variables; by the Strong Law of Large Numbers their sample average converges almost surely to E[Z_1] = P(X_1^2 + Y_1^2 <= 1), the area of the unit quarter-disk.",
+    "solution": "The unit square [0, 1]^2 has area 1, and the region {x >= 0, y >= 0, x^2 + y^2 <= 1} is a quarter-circle of radius 1 with area pi / 4. Thus Z_k are i.i.d. Bernoulli(pi / 4) with E[Z_1] = pi / 4. By the (Strong) Law of Large Numbers, (1/n) sum_{k=1}^n Z_k -> pi / 4 (almost surely, and in probability) as n -> infinity."
+  },
+  {
+    "id": "w7q5",
+    "week": 7,
+    "number": 5,
+    "tier": "essential",
+    "topic": "Entropy & Stirling Approximation",
+    "text": "2. Relation between Entropy and Multinomial Coefficients\nThe number of ways of arranging N balls in a line, where the balls have I different colours and there are n_i balls of colour i, is the multinomial coefficient N! / (n_1! ... n_I!). Use the Stirling approximation to show that to exponential accuracy this is exp[N S(p_1, ..., p_I)] where p_i = n_i / N and S is the entropy in natural units of the distribution {p_i}.",
+    "key_idea": "Apply ln(k!) = k ln k - k + O(ln k) to numerator and denominator, substitute n_i = N p_i, and use sum_{i=1}^I p_i = 1 to cancel the N ln N and N terms.",
+    "solution": "Let W = N! / prod_{i=1}^I n_i!. Taking logarithms and using Stirling's formula ln(k!) = k ln k - k + O(ln k):\n  ln W = N ln N - N - sum_i (n_i ln n_i - n_i) + O(ln N).\nSince sum_i n_i = N, the -N and +sum_i n_i terms cancel. Substituting n_i = N p_i:\n  ln W = N ln N - sum_i N p_i (ln N + ln p_i) + O(ln N) = -N sum_i p_i ln p_i + O(ln N) = N S(p_1, ..., p_I) + O(ln N).\nExponentiating gives W = exp[N S(p_1, ..., p_I)] to exponential accuracy."
+  },
+  {
+    "id": "w7q6",
+    "week": 7,
+    "number": 6,
+    "tier": "essential",
+    "topic": "Entropy & Stirling Approximation",
+    "text": "3. Boltzmann argument for maximum entropy inference\nConsider a three-party voter, whose voting decision we call x in {-1, 0, +1}. Over a large number N of elections, it has been found that <x> = 3/7. Let n_-, n_0, n_+ be the number of times the voter has voted for each of the three parties in these N elections; we want to estimate p_- = n_-/N, and similarly p_0 and p_+.\nUse Stirling's formula to evaluate the large-N behaviour for N!/(n_-! n_0! n_+!). Argue that the overwhelmingly most probable frequencies maximize S(p_-, p_0, p_+) subject to <x> = 3/7, and explore this result numerically for <x> = 3/7 assuming N is a multiple of 7.",
+    "key_idea": "By Stirling, W ~ exp[N S(p_-, p_0, p_+)] with S = -sum p_s ln p_s. Maximize S subject to p_- + p_0 + p_+ = 1 and p_+ - p_- = 3/7 (giving the MaxEnt family p_s proportional to exp(lambda s)).",
+    "solution": "Stirling gives N!/(n_-! n_0! n_+!) = exp[N S(p_-, p_0, p_+) + O(ln N)], so the maximum of S dominates exponentially as N -> infinity.\nWith Lagrange multipliers, p_s = exp(lambda s) / (e^{-lambda} + 1 + e^{lambda}). Setting r = e^{lambda} > 0, the constraint <x> = (r - r^{-1}) / (r^{-1} + 1 + r) = 3/7 yields 4 r^2 - 3 r - 10 = 0, i.e. (4r + 5)(r - 2) = 0, so r = 2.\nThis gives the exact rational MaxEnt distribution p_- = 1/7, p_0 = 2/7, p_+ = 4/7 (check: 4/7 - 1/7 = 3/7), matching integer counts (N/7, 2N/7, 4N/7) whenever N is a multiple of 7."
+  },
+  {
+    "id": "w8q1",
+    "week": 8,
+    "number": 1,
+    "tier": "essential",
+    "topic": "Interacting Systems & Gaussian Linearisation",
+    "text": "1. Particles Adsorbed on a Surface\nConsider a surface of N sites with n_i in {0, 1}, average occupancy <M(n)> = <sum_i n_i> = M, and average co-occupancy <M_2(n)> = (1/(2N)) <sum_{i != j} n_i n_j> = Mbar_2, so\n  p(n) = (1/Z) exp((lambda_2 / (2N)) sum_{i != j} n_i n_j + lambda_1 sum_i n_i).\n(a) Show p(n) depends on n only through rho(n) = (1/N) sum_i n_i and equals (1/Z) exp((N lambda_2 / 2) rho(n)^2 + N lambda_1 rho(n) - (lambda_2 / 2) rho(n)).\n(b) Verify rho = (d/d lambda_1) (1/N) ln Z = <rho(n)>.\n(c) Using Gaussian linearisation (Hubbard-Stratonovich) for large N (ignoring the sub-dominant -(lambda_2/2) rho term), derive rho = e^{lambda_2 rho + lambda_1} / (1 + e^{lambda_2 rho + lambda_1}) and lim_{N->inf} (1/N) ln Z = -(lambda_2/2) rho^2 + ln(1 + e^{lambda_2 rho + lambda_1}).\n(d) Use a graphical analysis of the self-consistency equation to demonstrate coexisting high- and low-density phases and discontinuous transitions for large lambda_2, versus continuous rho(lambda_1) for small lambda_2.",
