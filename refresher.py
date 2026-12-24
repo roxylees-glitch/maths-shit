@@ -37,7 +37,7 @@ TARGET = 0.7           # question is due once estimated recall falls to this
 RESCUE_BELOW = 0.2     # a question this forgotten is eligible for a rescue session
 RESCUE_EVERY = 3       # every nth session is a rescue session
 START_STABILITY = 10.0 # days, for a question seen once on a problem sheet
-LATEST_WEEK = 6        # most recent problem sheet; sheet n counts as seen
+LATEST_WEEK = 9        # most recent problem sheet; sheet n counts as seen
                        # (LATEST_WEEK - n) * 7 + 4 days before the first run
 REFRESHED = {1: 7}     # sheet number: days ago you last revised it (sheet 1, last week)
 REFRESH_STABILITY = 14.0  # a second exposure is assumed to stick a little longer
