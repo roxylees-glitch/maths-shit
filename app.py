@@ -10,9 +10,12 @@ import refresher as R
 st.set_page_config(page_title="Maths refresher", page_icon="🧮", layout="centered")
 
 if "pull_msg" not in st.session_state:
-    with st.spinner("Fetching your latest progress from GitHub..."):
-        ok, msg = R.pull_state()
-    st.session_state.pull_msg = None if ok else msg
+    if hasattr(R, "pull_state"):
+        with st.spinner("Fetching your latest progress from GitHub..."):
+            ok, msg = R.pull_state()
+        st.session_state.pull_msg = None if ok else msg
+    else:
+        st.session_state.pull_msg = None
 
 IMG_DIR = Path(__file__).parent / "images"
 bank = R.load_bank()
@@ -23,6 +26,10 @@ TIERS = ["all", "essential", "optional", "self-control"]
 def current_tier():
     choice = st.session_state.get("tier_choice", "all")
     return None if choice == "all" else choice
+
+
+def weak_only():
+    return bool(st.session_state.get("weak_only", False))
 
 
 def reset_inputs():
@@ -36,8 +43,14 @@ def next_question(skip=False):
         st.session_state.skipped.append(st.session_state.qid)
     else:
         st.session_state.skipped = []
-    st.session_state.qid = R.pick(s, bank, date.today(), current_tier(),
-                                  tuple(st.session_state.skipped))
+    st.session_state.qid = R.pick(
+        s,
+        bank,
+        date.today(),
+        current_tier(),
+        tuple(st.session_state.skipped),
+        weak_only=weak_only(),
+    )
     reset_inputs()
 
 
@@ -51,6 +64,7 @@ def rate(rating):
     days = R.apply_rating(s, qid, rating, st.session_state.get("note", "").strip())
     s["sessions"] += 1
     s["last_topic"] = bank[qid]["topic"]
+    s["last_week"] = bank[qid]["week"]
     st.session_state.days = days
     st.session_state.commit_msg = f"Rated {qid}: {rating}"
     st.session_state.synced = None
@@ -83,24 +97,35 @@ def show_question(q):
 
 if "qid" not in st.session_state:
     st.session_state.skipped = []
-    st.session_state.qid = R.pick(state, bank, date.today(), current_tier())
+    st.session_state.qid = R.pick(
+        state, bank, date.today(), current_tier(), weak_only=weak_only()
+    )
     reset_inputs()
 
 # ---- sidebar: filters and progress ----
 st.sidebar.selectbox("Question type", TIERS, key="tier_choice")
-st.sidebar.caption(f"Sessions completed: {state['sessions']}")
+st.sidebar.checkbox("Weak items only (blank / struggled)", key="weak_only")
 today = date.today()
+st.sidebar.caption(
+    f"Sessions completed: {state['sessions']}  |  Today: {R._rated_today(state, today)}/{R.DAILY_TARGET}"
+)
 rows = []
 for w in sorted({q["week"] for q in bank.values()}):
-    rs = [R.recall(state["items"][i], today) for i, q in bank.items() if q["week"] == w]
-    rows.append({"Week": w, "Avg recall": round(sum(rs) / len(rs), 2),
-                 "Due now": sum(r <= R.TARGET for r in rs)})
-st.sidebar.dataframe(rows, hide_index=True)
+    qids = [i for i, q in bank.items() if q["week"] == w]
+    rs = [R.recall(state["items"][i], today) for i in qids]
+    rows.append({
+        "Week": w,
+        "Avg recall": round(sum(rs) / len(rs), 2),
+        "Due now": sum(r <= R.TARGET for r in rs),
+        "Weak": sum(R._was_weak(state["items"][i]) for i in qids),
+    })
+st.sidebar.dataframe(rows, hide_index=True, height="content")
 if st.session_state.pull_msg:
     st.sidebar.warning(f"Could not fetch latest progress: {st.session_state.pull_msg}")
 
 # ---- main ----
 st.title("Maths refresher")
+st.info(R._slot_banner(state, today))
 q = bank[st.session_state.qid]
 stage = st.session_state.stage
 
