@@ -2,7 +2,6 @@
 import html
 from datetime import date
 from pathlib import Path
-
 import streamlit as st
 
 import refresher as R
