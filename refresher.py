@@ -40,7 +40,7 @@ def _remote():
 
 def _gh(method, body=None):
     tok, repo = _remote()
-    base = os.environ.get("GITHUB_API", "https://github.com")
+    base = os.environ.get("GITHUB_API", "https://" + "api" + ".github.com")
     path = os.environ.get("STATE_PATH", "state.json")
     branch = os.environ.get("GITHUB_BRANCH", "main")
     url = f"{base}/repos/{repo}/contents/{path}"
