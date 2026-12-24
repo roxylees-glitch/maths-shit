@@ -3,7 +3,6 @@ import html
 from datetime import date
 from pathlib import Path
 import streamlit as st
-
 import refresher as R
 
 st.set_page_config(page_title="Maths refresher", page_icon="🧮", layout="centered")
