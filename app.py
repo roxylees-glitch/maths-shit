@@ -38,6 +38,7 @@ def bedtime_mode():
 
 def reset_inputs():
     st.session_state.note = ""
+    st.session_state.saved_note = ""
     st.session_state.stage = "attempt"
 
 
@@ -60,6 +61,8 @@ def next_question(skip=False):
 
 
 def reveal():
+    # Streamlit drops a widget's value once it is no longer on screen, so copy it.
+    st.session_state.saved_note = st.session_state.get("note", "")
     st.session_state.stage = "revealed"
 
 
@@ -70,7 +73,7 @@ def rate(rating):
         s,
         qid,
         rating,
-        st.session_state.get("note", "").strip(),
+        st.session_state.saved_note.strip(),
         bank=bank,
     )
     s["sessions"] += 1
@@ -108,7 +111,9 @@ def show_question(q):
 
 if "qid" not in st.session_state:
     st.session_state.skipped = []
-    st.session_state.qid = R.pick(
+    # A long pause can start a new session, so reuse the question in the URL.
+    saved_qid = st.query_params.get("q")
+    st.session_state.qid = saved_qid if saved_qid in bank else R.pick(
         state,
         bank,
         date.today(),
@@ -146,6 +151,12 @@ st.info(R._slot_banner(state, today, bedtime=bedtime_mode()))
 q = bank[st.session_state.qid]
 stage = st.session_state.stage
 
+# Remember the question until it has been rated.
+if stage == "done":
+    st.query_params.pop("q", None)
+else:
+    st.query_params["q"] = st.session_state.qid
+
 if stage != "done":
     st.caption(f"Week {q['week']}, Problem {q['number']}  |  {q['tier']}  |  {q['topic']}")
     show_question(q)
@@ -161,9 +172,9 @@ if stage == "attempt":
     c2.button("Skip", on_click=next_question, args=(True,))
 
 elif stage == "revealed":
-    if st.session_state.get("note", "").strip():
+    if st.session_state.saved_note.strip():
         st.markdown("**Your first move**")
-        boxed(st.session_state.note)
+        boxed(st.session_state.saved_note)
     st.markdown("**Key idea**")
     boxed(q["key_idea"], accent=True)
     if q.get("solution"):
